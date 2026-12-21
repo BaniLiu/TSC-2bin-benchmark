@@ -1,0 +1,23 @@
+algorithm: IPPO
+status: config_ready
+implementation: agent.ppo_pfrl.IPPO_pfrl
+entry: ppo_pfrl
+world_action_mode: green_split_2phase
+observation: incoming_lane_count_8
+reward: negative_mean_incoming_lane_waiting_time_count_div_224_clipped_minus4_to4_after_agent_reset
+critic: independent_local_value_head
+parameter_sharing: false
+hyperparameters: inherit_actual_implementation_not_yaml_declarations
+candidate_search:
+  optimizer_lr: [0.00025]
+  gamma: [0.99]
+  clip_eps: [0.1, 0.2]
+  max_trials: 8
+checkpoint_dir_pattern: data/output_data/tsc/sumo_ppo_pfrl/sumo_netgen_t1/{prefix}/model/{episode}_{rank}.pt
+frozen_evaluation_entry_status: diagnostic_only_no_manifest_runner
+training_schedule: ippo_schedule_v2  # configs/experiments/T1_M_B_Static_IPPO_v2.json
+training_schedule_status: implemented_diagnostic_only
+ppo_update: one_update_per_full_episode  # update_interval = minibatch = 300 decisions; epochs 4
+time_limit: truncation_bootstrapped
+eval_acting: deterministic_argmax  # PFRL act_deterministically=True in schedule v2 only
+checkpoint_dir_pattern_v2: data/output_data/tsc/sumo_ppo_pfrl/sumo_netgen_t1/{prefix}/ippo_v2/model_seed_{seed}/{last,best,episode_XXXX}.pt

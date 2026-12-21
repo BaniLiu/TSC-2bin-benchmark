@@ -1,0 +1,7 @@
+algorithm: MPLight
+status: adapter_required
+implementation: agent.mplight.MPLightAgent
+entry: mplight
+original_action_interface: phase_pair_select
+candidate_search: {optimizer_lr: [0.0001], max_trials: 8}
+unresolved: [11_action_green_split_adapter, canonical_T1_signal_config, actual_hyperparameter_resolution, frozen_evaluation_entry]

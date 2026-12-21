@@ -1,0 +1,7 @@
+algorithm: CoLight
+status: adapter_required
+implementation: agent.colight.CoLightAgent
+entry: colight
+original_action_interface: graph_phase_select
+candidate_search: {optimizer_lr: [0.0001], max_trials: 8}
+unresolved: [11_action_green_split_adapter, graph_compatibility_check, actual_hyperparameter_resolution, frozen_evaluation_entry]

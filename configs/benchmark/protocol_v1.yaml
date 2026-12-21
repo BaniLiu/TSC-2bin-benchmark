@@ -1,0 +1,97 @@
+version: 1
+name: TSC_2bin_benchmark_protocol_v1
+source_plan: Experimentation_plan_to_check_generalization.pdf
+research_plan_fixed:
+  training_scenario: T1_M_B_Static_Train
+  training_demand_vph: 4000
+  training_split_vph: {H: 2000, V: 2000}
+  frozen_generalization_tests: [L6_Run1, L6_Run2, L6_Run3, L6_Run4, L6_Run5, L6_Run6, Run7_Dynamic]
+scenario:
+  sim_config: configs/sim/sumo_netgen_t1.cfg
+  net_file: data/tsc2bin/canonical_netgen_4x4/canonical_netgen_4x4.net.xml
+  route_file: data/tsc2bin/canonical_netgen_4x4/T1_M_B_Static.rou.xml
+  turn_file: data/tsc2bin/canonical_netgen_4x4/turn_ratios.turns.xml
+  demand_manifest: data/tsc2bin/canonical_netgen_4x4/demand_manifest.json
+  tls_count: 16
+  green_phase_count: 2
+  runtime_physical_state_count: 2  # 2026-11-25: no all-red phase
+  logical_phase_feature_size: 2
+  preserve_permissive_left_g: false
+  left_turn_signal: protected_G  # MacLight build_two_phase_states (2026-11-25)
+  action_count: 11
+  action_mapping: {H_green_seconds: a, V_green_seconds: 10-a}
+  effective_green_cycle_seconds: 10  # 2bin training cycle; 60 s on 2026-12-14 only (sensitivity)
+  clearance_per_transition_seconds: 0
+  physical_cycle_seconds: 10
+  sequence: [H_green, V_green]
+  fixed_time: {action: 5, green_cycle_seconds: 10, H_green_seconds: 5, V_green_seconds: 5}  # 60 s on 2026-12-14; 80 s 2026-11-25..12-03
+  episode_start_seconds: 0
+  episode_horizon_wall_seconds: 3600
+  network_decisions_per_episode: 360
+  agent_transitions_per_episode: 5760
+  collision_check_junctions: true  # recorded only, non-blocking (decision 2026-12-01); not a performance metric
+  collision_action: teleport
+  max_num_teleports: 5000
+  jam_time_to_teleport_seconds: 240
+  warnings_enabled: true
+  known_limitation: protected_G_left_through_conflicts_recorded_as_collision_teleports
+  vehicle_speed_mps: 8.33333333
+  vehicle_car_follow_model: IDM
+  twobin_state_aggregation: mean
+  twobin_state_mapping: maclight_mean_edge_density_v1  # common/twobin_adapter.py (migrated 2026-11-25)
+  twobin_state_order: [V, H]
+  net_lane_speed_mps_rounded: 8.33
+  turn_ratio_LSR: [0.2, 0.7, 0.1]
+# 2026-11-25: the IPPO training cycle below (v1) is superseded by schedule v2.
+# The v1 block is kept unchanged as the historical declaration that
+# tools/benchmark_preflight.py still checks.
+training_schedule_v2:
+  config: configs/experiments/T1_M_B_Static_IPPO_v2.json
+  source: MacLight-benchmark configs/ippo_green_split_medium4000.json + train/ippo_training_control.py
+  entry: run.py -a ppo_pfrl --ippo-schedule v2 --seed <model_seed>
+  supersedes: [pilot_episodes, main_budget_episodes, optional_extension_cap_episodes, checkpoint_every_episodes,
+               main_network_decisions, main_agent_transitions, route_seed_schedule_status]
+  pilot_episodes: 200
+  min_episodes: 300
+  max_episodes: 1000
+  validation_interval_episodes: 25
+  validation_route_seeds: [100, 101, 102, 103, 104]
+  early_stop: {significant_improvement: 0.005, patience_validations: 8, earliest_episode: 300}
+  lr_decay: {start_episode: 200, patience_validations: 4, factor: 0.5, min_lr: 2.5e-5}
+  max_network_decisions: 360000      # 1000 episodes x 360 rounds (10 s cycle)
+  max_agent_transitions: 5760000     # x 16 TLS, network total
+  route_seed_schedule_status: wired_in_schedule_v2
+  status: implemented  # collisions recorded only; validity thresholds decision_required
+training:
+  pilot_episodes: 200
+  main_budget_episodes: 2000
+  optional_extension_cap_episodes: 4000
+  extension_policy: predeclared_convergence_rule_for_all_algorithms
+  extension_trigger: decision_required
+  checkpoint_every_episodes: 100
+  max_hyperparameter_trials_per_algorithm: 8
+  use_test_scenarios_for_tuning: false
+  validation_primary_metric: network_total_travel_time
+  validation_secondary_metrics: [scheduled_vehicles, inserted_vehicles, completed_trips, latent_demand]
+  validation_admission_threshold: decision_required
+  checkpoint_tie_break: decision_required
+  model_selection_status: not_enabled_until_decisions_recorded
+  main_network_decisions: 600000
+  main_agent_transitions: 9600000
+  route_seed_schedule_status: configured_not_wired_to_trainer
+evaluation:
+  frozen_policy_required: true
+  disable_exploration: true
+  disable_online_learning: true
+  freeze_normalizer_stats: true
+  static_test_horizon_wall_seconds: 7200
+  static_test_warmup_seconds: 900
+  static_test_analysis_window_seconds: 6300
+  static_test_demand_duration_seconds: 7200
+  gridlock_mean_network_speed_threshold_kmh: 1.0
+  gridlock_rolling_window_seconds: 300
+  gridlock_check_start: after_warmup_and_full_rolling_window
+  termination_on_gridlock: true
+  same_route_seeds_and_metric_window: true
+  outputs: [TTT, avg_speed, avg_delay, avg_latent_demand, throughput, vehicle_accumulation_time_series, dynamic_MFD, model_size, training_wall_time, training_GFLOPs, inference_FLOPs, junction_collisions, collision_teleports, jam_teleports]
+  degradation_direction: larger_is_worse

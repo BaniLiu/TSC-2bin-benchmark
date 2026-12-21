@@ -1,0 +1,6 @@
+algorithm: Fixed-Time
+status: adapter_required
+implementation: agent.fixedtime.FixedTimeAgent
+entry: fixedtime
+variants: [{name: fixed_5_5, H: 5, V: 5}, {name: calibrated_fixed_split, status: decision_required_from_training_validation_only}]
+unresolved: [12_second_green_split_executor_adapter]

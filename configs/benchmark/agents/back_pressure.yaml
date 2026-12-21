@@ -1,0 +1,5 @@
+algorithm: Back-Pressure
+status: not_ready
+implementation: null
+related_code: agent.maxpressure.MaxPressureAgent
+unresolved: [verify_original_back_pressure_equivalence, pressure_definition_for_11_splits, permissive_g_weight, 12_second_executor_adapter]

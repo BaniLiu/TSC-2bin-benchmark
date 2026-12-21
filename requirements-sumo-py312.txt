@@ -1,0 +1,13 @@
+# Additions for the existing 2bin_DRL_TSC Python 3.12 / Torch 2.11 CPU environment.
+# Not a replacement for a complete environment lock; snapshots are in artifacts/.
+--find-links https://data.pyg.org/whl/torch-2.11.0+cpu.html
+eclipse-sumo==1.26.0
+sumo-data==1.26.0
+sumolib==1.26.0
+traci==1.26.0
+libsumo==1.26.0
+gym==0.26.2
+lmdb==2.3.0
+pfrl==0.4.0
+torch-scatter==2.1.2+pt211cpu
+torch-geometric==2.8.0.post1

@@ -1,0 +1,11 @@
+{
+  "training_wall_s": 13963.514303100088,
+  "validation_wall_s": 2898.827693800015,
+  "network_rounds": 135360,
+  "local_transitions": 2165760,
+  "ppo_updates_per_agent": 1504,
+  "episodes": 376,
+  "validation_runs": 75,
+  "training_gflops": null,
+  "gflops_status": "not profiled"
+}

@@ -1,0 +1,9 @@
+version: 1
+training_seeds: [10, 42, 123, 2024, 2026]
+validation_route_seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
+test_route_seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+training_episode_route_seed_derivation: 100000_plus_training_seed_times_5000_plus_episode_index_0_to_3999
+same_sequence_for_all_algorithms: true
+training_route_regeneration_status: wired_in_ippo_schedule_v2  # legacy trainer still replays the cfg route
+ippo_schedule_v2_validation_route_seeds: [100, 101, 102, 103, 104]
+ippo_schedule_v2_sumo_runtime_seed: model_seed_times_100000_plus_episode  # validation: 42

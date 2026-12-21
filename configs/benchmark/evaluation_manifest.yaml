@@ -1,0 +1,49 @@
+version: 1
+status: teleport_settings_updated_smoke_validated_pending_full_evaluation
+common: {policy: frozen, route_seed_set: test_route_seeds, collision_check_junctions: true, collision_action: teleport, max_num_teleports: 5000, jam_time_to_teleport_seconds: 240}
+static_test_protocol: {horizon_wall_seconds: 7200, warmup_seconds: 900, analysis_start_seconds: 900, planned_analysis_seconds: 6300, gridlock_speed_threshold_kmh: 1.0, gridlock_rolling_window_seconds: 300, vehicle_model: IDM, twobin_state_aggregation: mean}
+test_protocol_smoke: {run: Run1, policy: Fixed-Time, seed: 1000, teleport_setting: historical_300s_no_cap, results: artifacts/test_protocol_2h_smoke/results.json}
+current_teleport_smoke: {run: Run1, policy: Fixed-Time, seed: 1000, max_num_teleports: 5000, time_to_teleport_seconds: 240, results: artifacts/test_teleport_240_5000_smoke/results.json}
+two_hour_idm_mean_runs:
+  - {id: L6_Run1, horizon_wall_seconds: 7200, warmup_seconds: 900, vehicle_model: IDM, state_aggregation: mean, teleport_setting: historical_300s_no_cap, evaluation_status: completed_historical, results: artifacts/run1_eval_idm_mean_2h_warmup900/results.json}
+  - {id: L6_Run2, horizon_wall_seconds: 7200, warmup_seconds: 900, vehicle_model: IDM, state_aggregation: mean, teleport_setting: historical_300s_no_cap, evaluation_status: completed_historical, results: artifacts/run2_eval_idm_mean_2h_warmup900/results.json}
+  - {id: L6_Run3, horizon_wall_seconds: 7200, warmup_seconds: 900, vehicle_model: IDM, state_aggregation: mean, t2_center_block_m: 200, teleport_setting: historical_300s_no_cap, evaluation_status: completed_historical, results: artifacts/run3_eval_idm_mean_2h_warmup900/results.json}
+# 2026-12-14: L6 demand levels frozen from model-independent Fixed-Time capacity diagnostics
+# (T1 balanced FT capacity ~11000-11200 veh/h; 1:3 at 10000 stationary). Low = 2000, Peak = 10000 veh/h,
+# Asymmetric = 1:3 with V heavy. Current runner: tools/evaluate_run1.py (Run1-Run4; T2 centre block 200 m).
+# Entries below keep their historical result pointers; Run2/Run4 historical results used the superseded demands.
+run0_dynamic_20261214:
+  id: Run0_T1_Dynamic_VSurge
+  topology: T1
+  demand_profile_vph:           # simulation seconds; warm-up 0-900 s lies in the first V segment
+    H: [{begin_s: 0, end_s: horizon, vph: 1000}]
+    V: [{begin_s: 0, end_s: 1800, vph: 1000}, {begin_s: 1800, end_s: 3600, vph: 8000}, {begin_s: 3600, end_s: horizon, vph: 1000}]
+  runner: tools/evaluate_run1.py --run Run0
+l6_demand_vph_frozen_20261214:
+  L6_Run1: {H: 1000, V: 1000}
+  L6_Run2: {H: 2500, V: 7500}   # was 1800:5400
+  L6_Run3: {H: 500, V: 1500}
+  L6_Run4: {H: 5000, V: 5000}   # was 3600:3600
+  L6_Run5: {H: 1000, V: 1000}   # T3 not implemented yet
+  L6_Run6: {H: 2500, V: 7500}   # T3 not implemented yet
+  Run7_Dynamic: {low_total: 2000, peak_total: 10000, skew: Balanced, phase_durations: decision_required}
+static_L6:
+  - {id: L6_Run1, topology: T1, intensity: Low, skew: Balanced, temporal: Static, route_status: generated_per_seed, evaluation_status: completed_historical_wiedemann_sum, results: artifacts/run1_eval_current_2bin_training_mapping/results.json}
+  - {id: L6_Run2, topology: T1, intensity: Peak, skew: Asymmetric, temporal: Static, route_status: generated_per_seed, evaluation_status: completed_historical_wiedemann_sum, results: artifacts/run2_eval_current_2bin_training_mapping/results.json}
+  - {id: L6_Run3, topology: T2, intensity: Low, skew: Asymmetric, temporal: Static, t2_center_block_m: 200, route_status: generated_per_seed, evaluation_status: completed_historical_wiedemann_sum, results: artifacts/run3_eval_current_2bin_training_mapping/results.json}
+  - {id: L6_Run4, topology: T2, intensity: Peak, skew: Balanced, temporal: Static, route_status: not_generated}
+  - {id: L6_Run5, topology: T3, intensity: Low, skew: Balanced, temporal: Static, route_status: not_generated}
+  - {id: L6_Run6, topology: T3, intensity: Peak, skew: Asymmetric, temporal: Static, route_status: not_generated}
+idm_mean_runs:
+  - {id: L6_Run1, vehicle_model: IDM, state_aggregation: mean, horizon_wall_seconds: 3600, warmup_seconds: 0, evaluation_status: completed_historical_1h, results: artifacts/run1_eval_idm_mean_20261029/results.json}
+  - {id: L6_Run2, vehicle_model: IDM, state_aggregation: mean, horizon_wall_seconds: 3600, warmup_seconds: 0, evaluation_status: completed_historical_1h, results: artifacts/run2_eval_idm_mean_20261029/results.json}
+  - {id: L6_Run3, vehicle_model: IDM, state_aggregation: mean, t2_center_block_m: 200, horizon_wall_seconds: 3600, warmup_seconds: 0, evaluation_status: completed_historical_1h, results: artifacts/run3_eval_idm_mean_20261029/results.json}
+historical_idm_state_variants:
+  - {id: L6_Run1_2bin_mean_pilot, vehicle_model: IDM, state_aggregation: mean, evaluation_status: archived_exploratory, results: artifacts/run1_eval_idm_2bin_mean/results.json}
+  - {id: L6_Run1_2bin_max_pilot, vehicle_model: IDM, state_aggregation: max, evaluation_status: archived_exploratory, results: artifacts/run1_eval_idm_2bin_max/results.json}
+dynamic:
+  - {id: Run7_Dynamic, topology: T1, intensity: Low_Peak_Low, skew: Balanced, temporal: Dynamic, route_status: not_generated}
+future:
+  - {id: Hangzhou4x4, status: future_not_configured, transfer_compatibility: to_assess}
+  - {id: Cologne8, status: future_not_configured, transfer_compatibility: to_assess}
+  - {id: Grid16x16, status: future_not_configured, transfer_compatibility: to_assess}

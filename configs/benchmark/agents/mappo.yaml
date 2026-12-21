@@ -1,0 +1,5 @@
+algorithm: MAPPO
+status: not_ready
+implementation: null
+candidate_search: {optimizer_lr: [0.00025], gamma: [0.99], clip_eps: [0.2], gae_lambda: [0.95], max_trials: 8}
+unresolved: [implementation_absent_in_main_project, critic_information_scope, green_split_adapter]

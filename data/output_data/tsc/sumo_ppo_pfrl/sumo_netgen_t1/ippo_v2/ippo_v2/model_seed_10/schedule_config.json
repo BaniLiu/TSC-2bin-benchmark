@@ -1,0 +1,91 @@
+{
+  "schedule_id": "ippo_schedule_v2",
+  "status": "collisions recorded only (non-blocking); validity thresholds pending",
+  "source": "MacLight-benchmark configs/ippo_green_split_medium4000.json + train/ippo_training_control.py",
+  "scenario": "T1_M_B_Static",
+  "sim_config": "configs/sim/sumo_netgen_t1.cfg",
+  "agent_config": "configs/tsc/ppo_pfrl.yml",
+  "demand": {
+    "total_vph": 4000,
+    "H_vph": 2000,
+    "V_vph": 2000,
+    "duration_s": 3600
+  },
+  "episode_seconds": 3600,
+  "training_warmup_seconds": 0,
+  "physical_cycle_seconds": 10,
+  "network_decisions_per_episode": 360,
+  "rollout": "one full episode per PPO update (update_interval = minibatch = decisions per episode)",
+  "time_limit_handling": "last transition observed as truncated (done=False, reset=True) so GAE bootstraps",
+  "model_seeds": [
+    10,
+    42,
+    123,
+    2024,
+    2026
+  ],
+  "training_route_seed_rule": "100000 + model_seed * 5000 + (episode - 1)  [seed_plan.yaml]",
+  "sumo_runtime_seed_rule": "model_seed * 100000 + episode",
+  "pilot_episodes": 200,
+  "min_episodes": 300,
+  "max_episodes": 1000,
+  "validation_interval_episodes": 25,
+  "validation_route_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "validation_sumo_runtime_seed": 42,
+  "validation_policy": "deterministic argmax, no learning, training RNG restored afterwards",
+  "validation_primary_metric": "mean TTT_veh_h over validation routes (lower is better)",
+  "significant_improvement_fraction": 0.005,
+  "early_stop_patience_validations": 8,
+  "lr_schedule": {
+    "start_episode": 200,
+    "patience_validations": 4,
+    "factor": 0.5,
+    "min_lr": 2.5e-05
+  },
+  "checkpoint": {
+    "last": "every episode (resumable bundle)",
+    "periodic_snapshot_every_episodes": 25,
+    "best": "any complete validation with lower mean TTT"
+  },
+  "final_test_route_seeds_reserved": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009
+  ],
+  "decision_required": [
+    "formal vehicle-service validity thresholds for checkpoint admission",
+    "whether to adopt the MacLight IPPO PPO hyperparameters (clip 0.2, entropy 0.01, minibatch 64, epochs 5, value coef 0.5, target KL 0.02); current run keeps the LibSignal PFRL values"
+  ],
+  "signal_contract": {
+    "left_turn_signal": "protected_G (MacLight build_two_phase_states)",
+    "clearance_s": 0,
+    "green_cycle_s": 10,
+    "collision_check_junctions": true,
+    "collision_action": "teleport (recorded in training/validation metrics, never stops training)"
+  },
+  "resolved_rules": {
+    "validation_interval": 25,
+    "min_episodes": 300,
+    "max_episodes": 200,
+    "significant_improvement_fraction": 0.005,
+    "early_stop_patience": 8,
+    "lr_start_episode": 200,
+    "lr_patience": 4,
+    "lr_factor": 0.5,
+    "lr_min": 2.5e-05
+  },
+  "smoke": false
+}

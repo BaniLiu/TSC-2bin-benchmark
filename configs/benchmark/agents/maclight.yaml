@@ -1,0 +1,5 @@
+algorithm: MacLight
+status: not_ready
+implementation: null
+candidate_search: {optimizer_lr: inherit_original_implementation, max_trials: 8}
+unresolved: [implementation_absent_in_main_project, autoencoder_global_representation, green_split_adapter]
