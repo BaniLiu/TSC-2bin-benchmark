@@ -1,0 +1,7 @@
+# Known limitations and readiness
+
+**Safety status: `collision_gate_failed`.** In the documented fixed 5/5 3600 s diagnostic, 1+1 seconds of all-red clearance reduced junction collisions from 149 to 131 but did not resolve them. The 300 s and random-sequence comparisons are in `artifacts/netgen_integration/VALIDATION_REPORT.md`. Those diagnostics predate the current `max-num-teleports=5000` and `time-to-teleport=240 s` settings. Configuration preflight success does not mean collision safety or formal-training readiness. The user's current instruction authorizes preparation only, not formal training, collision-mechanism changes, hyperparameter search, or L6 evaluation.
+
+Other blockers remain: per-episode train route regeneration is only specified; model checkpoints do not yet package resolved metadata; validation admission threshold and tie-break are undecided; frozen evaluation is not implemented or verified; and collision/jam teleports are visible in SUMO logs but not yet emitted as separate structured trainer metrics. All other benchmark algorithms need adapters or implementations, as enumerated in `IMPLEMENTATION_AUDIT.md`.
+
+An exploratory run in a later task must label this collision limitation and preserve the same SUMO collision/teleport flags in training and evaluation. Do not report a safety pass, hide teleport categories, or compare runs with different collision settings as the same condition.
